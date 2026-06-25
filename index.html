@@ -48,4 +48,231 @@
   .tagline{color:var(--muted);font-size:13px;margin:2px 0 16px;letter-spacing:.2px}
   .count{
     font-size:13px;font-weight:700;color:var(--ink);background:var(--amber);
-    pa
+    padding:4px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .count.zero{background:var(--panel-2);color:var(--muted)}
+
+  .tabs{display:flex;gap:6px;margin-bottom:14px}
+  .tab{
+    flex:1;text-align:center;padding:9px 0;border-radius:10px;border:1px solid var(--line);
+    background:transparent;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;
+    letter-spacing:.3px;
+  }
+  .tab.active{background:var(--panel-2);color:var(--text);border-color:var(--panel-2)}
+
+  .list{display:flex;flex-direction:column;gap:10px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--amber);
+    border-radius:12px;padding:13px 14px;position:relative;
+  }
+  .card.returned{border-left-color:var(--green);opacity:.72}
+  .card .item{font-size:17px;font-weight:700;line-height:1.25;padding-right:34px}
+  .card.returned .item{text-decoration:line-through;text-decoration-color:var(--faint)}
+  .card .who{color:var(--amber);font-size:14px;font-weight:600;margin-top:2px}
+  .card.returned .who{color:var(--green)}
+  .dates{display:flex;gap:18px;margin-top:10px}
+  .dates .d{font-size:12px;color:var(--muted)}
+  .dates .d b{display:block;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--faint);font-weight:700;margin-bottom:1px}
+  .dates .d span{color:var(--text);font-weight:600;font-size:13px}
+  .dates .d.empty span{color:var(--faint);font-weight:400}
+
+  .menu-btn{
+    position:absolute;top:8px;right:6px;width:34px;height:34px;border:none;background:none;
+    color:var(--faint);font-size:20px;cursor:pointer;line-height:1;border-radius:8px;
+  }
+
+  .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .actions button{
+    flex:1;min-width:90px;padding:9px 0;border-radius:9px;border:1px solid var(--line);
+    background:var(--panel-2);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;
+  }
+  .actions .ret{background:var(--green);border-color:var(--green);color:var(--ink)}
+  .actions .reopen{background:transparent;color:var(--muted)}
+  .actions .del{background:transparent;color:#e07b7b;border-color:#5a3636}
+  .hidden{display:none}
+
+  .empty{text-align:center;color:var(--muted);padding:48px 20px;border:1px dashed var(--line);border-radius:14px}
+  .empty b{display:block;color:var(--text);font-size:16px;margin-bottom:6px}
+
+  .fab{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(20px + env(safe-area-inset-bottom));
+    background:var(--amber);color:var(--ink);border:none;border-radius:999px;
+    padding:15px 26px;font-size:16px;font-weight:800;letter-spacing:.3px;cursor:pointer;
+    box-shadow:0 8px 24px rgba(0,0,0,.45);
+  }
+
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:10}
+  .scrim.show{display:block}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--panel);
+    border-radius:18px 18px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));
+    max-width:640px;margin:0 auto;transform:translateY(100%);transition:transform .25s ease;
+    border-top:1px solid var(--line);
+  }
+  .sheet.show{transform:translateY(0)}
+  .sheet h2{margin:2px 0 16px;font-size:18px;font-weight:800}
+  .field{margin-bottom:13px}
+  .field label{display:block;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:5px}
+  .field input{
+    width:100%;padding:12px 13px;border-radius:11px;border:1px solid var(--line);
+    background:var(--ink);color:var(--text);font-size:16px;font-family:inherit;
+  }
+  .field input:focus{outline:none;border-color:var(--amber)}
+  .row{display:flex;gap:11px}
+  .row .field{flex:1}
+  .save{width:100%;margin-top:6px;padding:14px;border:none;border-radius:12px;background:var(--amber);color:var(--ink);font-size:16px;font-weight:800;cursor:pointer}
+  .cancel{width:100%;margin-top:8px;padding:11px;border:none;background:none;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>On <span class="out">Loan</span></h1>
+    <span class="count" id="count">0 out</span>
+  </header>
+  <p class="tagline">Who's got what, and when it's due back.</p>
+
+  <div class="tabs">
+    <button class="tab active" data-f="out">Out</button>
+    <button class="tab" data-f="returned">Returned</button>
+    <button class="tab" data-f="all">All</button>
+  </div>
+
+  <div class="list" id="list"></div>
+</div>
+
+<button class="fab" id="fab">+ Lend something</button>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet">
+  <h2 id="sheetTitle">Lend something</h2>
+  <div class="field">
+    <label>Item</label>
+    <input id="f-item" placeholder="Cordless drill, book, ladder…" autocomplete="off">
+  </div>
+  <div class="field">
+    <label>Borrowed by</label>
+    <input id="f-who" placeholder="Name" autocomplete="off">
+  </div>
+  <div class="row">
+    <div class="field">
+      <label>Date borrowed</label>
+      <input id="f-out" type="date">
+    </div>
+    <div class="field">
+      <label>Date returned</label>
+      <input id="f-back" type="date">
+    </div>
+  </div>
+  <button class="save" id="save">Save</button>
+  <button class="cancel" id="cancel">Cancel</button>
+</div>
+
+<script>
+const KEY='onloan.items.v1';
+let items=[];
+let filter='out';
+let editId=null;
+
+function load(){ try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch{items=[]} }
+function save(){ localStorage.setItem(KEY,JSON.stringify(items)) }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6) }
+function today(){ return new Date().toISOString().slice(0,10) }
+function fmt(d){
+  if(!d) return '';
+  const [y,m,da]=d.split('-');
+  const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1];
+  return da.replace(/^0/,'')+' '+mo+' '+y.slice(2);
+}
+
+function render(){
+  const list=document.getElementById('list');
+  let shown=items.slice().sort((a,b)=>(b.out||'').localeCompare(a.out||''));
+  if(filter==='out') shown=shown.filter(i=>!i.back);
+  if(filter==='returned') shown=shown.filter(i=>i.back);
+
+  const outCount=items.filter(i=>!i.back).length;
+  const c=document.getElementById('count');
+  c.textContent=outCount+' out';
+  c.className='count'+(outCount===0?' zero':'');
+
+  if(shown.length===0){
+    const msg=filter==='returned'?'Nothing returned yet.':filter==='out'?"Nothing's out right now.":'Nothing here yet.';
+    list.innerHTML='<div class="empty"><b>'+msg+'</b>Tap “Lend something” to add the first item.</div>';
+    return;
+  }
+
+  list.innerHTML=shown.map(i=>`
+    <div class="card ${i.back?'returned':''}" data-id="${i.id}">
+      <button class="menu-btn" data-edit="${i.id}">⋯</button>
+      <div class="item">${esc(i.item)}</div>
+      <div class="who">${esc(i.who)||'—'}</div>
+      <div class="dates">
+        <div class="d"><b>Borrowed</b><span>${fmt(i.out)||'—'}</span></div>
+        <div class="d ${i.back?'':'empty'}"><b>Returned</b><span>${i.back?fmt(i.back):'Still out'}</span></div>
+      </div>
+      <div class="actions">
+        ${i.back
+          ? `<button class="reopen" data-reopen="${i.id}">Mark as out</button>`
+          : `<button class="ret" data-return="${i.id}">Mark returned</button>`}
+        <button class="del" data-del="${i.id}">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+const scrim=document.getElementById('scrim'), sheet=document.getElementById('sheet');
+function openSheet(id){
+  editId=id||null;
+  document.getElementById('sheetTitle').textContent=id?'Edit loan':'Lend something';
+  const it=id?items.find(i=>i.id===id):null;
+  document.getElementById('f-item').value=it?it.item:'';
+  document.getElementById('f-who').value=it?it.who:'';
+  document.getElementById('f-out').value=it?it.out:today();
+  document.getElementById('f-back').value=it?(it.back||''):'';
+  scrim.classList.add('show'); sheet.classList.add('show');
+  if(!id) setTimeout(()=>document.getElementById('f-item').focus(),250);
+}
+function closeSheet(){scrim.classList.remove('show');sheet.classList.remove('show');editId=null}
+
+document.getElementById('fab').onclick=()=>openSheet();
+document.getElementById('cancel').onclick=closeSheet;
+scrim.onclick=closeSheet;
+
+document.getElementById('save').onclick=()=>{
+  const item=document.getElementById('f-item').value.trim();
+  const who=document.getElementById('f-who').value.trim();
+  const out=document.getElementById('f-out').value;
+  const back=document.getElementById('f-back').value;
+  if(!item){document.getElementById('f-item').focus();return}
+  if(editId){
+    const it=items.find(i=>i.id===editId);
+    Object.assign(it,{item,who,out,back});
+  }else{
+    items.push({id:uid(),item,who,out:out||today(),back});
+  }
+  save();render();closeSheet();
+};
+
+document.getElementById('list').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.dataset.return){const i=items.find(x=>x.id===t.dataset.return);i.back=today();save();render()}
+  else if(t.dataset.reopen){const i=items.find(x=>x.id===t.dataset.reopen);i.back='';save();render()}
+  else if(t.dataset.edit){openSheet(t.dataset.edit)}
+  else if(t.dataset.del){
+    const i=items.find(x=>x.id===t.dataset.del);
+    if(confirm('Delete “'+i.item+'”?')){items=items.filter(x=>x.id!==t.dataset.del);save();render()}
+  }
+});
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');filter=b.dataset.f;render();
+});
+
+load();render();
+</script>
+</body>
+</html>
